@@ -21,3 +21,12 @@ class Novedad:
         return bd.consultar_uno(
             """SELECT t.descripcion AS tipo, n.comentario, n.fecha_hora FROM novedad n JOIN tipo_novedad t USING (id_tipo_novedad)
                WHERE n.id_recorrido = %s ORDER BY n.fecha_hora DESC LIMIT 1""", (id_recorrido,))
+
+    @staticmethod
+    def de_ruta_desde(bd, id_ruta, desde, hasta):
+        """Módulo 04 (HU-0404): novedades del conductor de los recorridos de la ruta en la última hora."""
+        return bd.consultar(
+            """SELECT t.descripcion AS tipo, n.comentario, n.fecha_hora, v.numero_interno AS bus
+               FROM novedad n JOIN tipo_novedad t USING (id_tipo_novedad) JOIN recorrido r USING (id_recorrido)
+               JOIN vehiculo v ON v.id_vehiculo = r.id_vehiculo
+               WHERE r.id_ruta = %s AND n.fecha_hora > %s AND n.fecha_hora <= %s ORDER BY n.fecha_hora DESC""", (id_ruta, desde, hasta))

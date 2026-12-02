@@ -72,3 +72,50 @@ object ValidadorCuenta {
     fun registro(nombre: String, correo: String, clave: String, confirmacion: String, telefono: String) =
         nombre(nombre) ?: correo(correo) ?: contrasena(clave) ?: coinciden(clave, confirmacion) ?: telefono(telefono)
 }
+
+/** Módulo 04: validaciones del reporte comunitario antes de llamar a la API (RN-402 y RN-403). */
+object ValidadorReporte {
+    const val MAX_COMENTARIO = 200
+    const val MAX_FOTO_BYTES = 1024 * 1024
+
+    fun estado(estado: String?): String? = if (estado.isNullOrBlank()) "Elige el estado del bus" else null
+    fun foto(bytes: Int?): String? = if (bytes != null && bytes > MAX_FOTO_BYTES) "La foto supera 1 MB" else null
+    fun alerta(tipo: String?, comentario: String): String? = when {
+        tipo.isNullOrBlank() -> "Elige el tipo de alerta"
+        tipo == "Otro" && comentario.isBlank() -> "Describe la novedad en el comentario"
+        comentario.length > MAX_COMENTARIO -> "El comentario admite máximo 200 caracteres"
+        else -> null
+    }
+    /** Texto de precisión que se muestra en cada reporte (RN-405). */
+    fun precision(si: Int, no: Int): String = if (si + no == 0) "Sin calificaciones" else "${Math.round(100.0 * si / (si + no))} % lo considera preciso (${si + no} votos)"
+}
+
+/** Módulo 05: validaciones de la administración de rutas (RN-501, RN-503 y RN-505). */
+object ValidadorRuta {
+    private val CODIGO = Regex("^R-\\d{2}$")
+    fun codigo(c: String): String? = if (CODIGO.matches(c.trim().uppercase())) null else "El código debe tener el formato R-NN, por ejemplo R-13"
+    fun ruta(codigo: String?, nombre: String, origen: String, destino: String, tarifa: Int?, velocidad: Double?): String? = when {
+        codigo != null && codigo(codigo) != null -> codigo(codigo)
+        nombre.trim().length !in 5..60 -> "El nombre debe tener entre 5 y 60 caracteres"
+        origen.trim().length !in 3..60 -> "El origen debe tener entre 3 y 60 caracteres"
+        destino.trim().length !in 3..60 -> "El destino debe tener entre 3 y 60 caracteres"
+        sinTildes(origen) == sinTildes(destino) -> "El origen y el destino deben ser diferentes"
+        tarifa == null || tarifa !in 0..20000 -> "La tarifa debe estar entre 0 y 20.000 pesos"
+        velocidad == null || velocidad < 5 || velocidad > 80 -> "La velocidad histórica debe estar entre 5 y 80 km/h"
+        else -> null
+    }
+    fun enZona(lat: Double, lon: Double) = lat in 4.50..5.60 && lon in -74.50..-73.40
+    fun paradero(nombre: String, municipio: String, lat: Double?, lon: Double?): String? = when {
+        lat == null || lon == null -> "Marca el paradero en el mapa"
+        !enZona(lat, lon) -> "El punto está fuera del área de servicio"
+        nombre.trim().length !in 3..80 -> "El nombre del paradero debe tener entre 3 y 80 caracteres"
+        municipio.trim().length !in 3..60 -> "El municipio debe tener entre 3 y 60 caracteres"
+        else -> null
+    }
+    fun rangoHistorial(desde: java.time.LocalDate, hasta: java.time.LocalDate): String? = when {
+        desde.isAfter(hasta) -> "La fecha inicial no puede ser posterior a la final"
+        java.time.temporal.ChronoUnit.DAYS.between(desde, hasta) + 1 > 31 -> "Consulta máximo 31 días"
+        else -> null
+    }
+    private fun sinTildes(s: String) = java.text.Normalizer.normalize(s.trim().lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
+}

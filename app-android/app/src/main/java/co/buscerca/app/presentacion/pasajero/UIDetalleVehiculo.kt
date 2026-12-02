@@ -14,6 +14,7 @@ object UIDetalleVehiculo {
             val f = p.api.ficha(idRecorrido)
             AlertDialog.Builder(p).setTitle("Bus ${f.numero_interno} · ${f.placa}")
                 .setMessage("Tipo: ${f.tipo}\nEmpresa: ${f.empresa}\nConductor: ${f.conductor.nombre}\nSalió a las ${f.hora_salida}\nEstado: ${f.estado}")
+                .setNeutralButton("Voy en este bus") { _, _ -> co.buscerca.app.presentacion.comunidad.UIConfirmarAbordaje.confirmar(p, idRecorrido, f.numero_interno) }  // HU-0401
                 .setPositiveButton("Cerrar", null).show()
         }
     }

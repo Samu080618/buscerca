@@ -76,3 +76,52 @@ data class Perfil(
 )
 data class DatosPerfil(val nombre: String, val telefono: String?, val direccion: String?)
 data class CambioClave(val actual: String, val nueva: String)
+
+// ---------- Módulo 04: Reporte comunitario ----------
+data class OpcionesComunidad(val estados_bus: List<String>, val tipos_alerta: List<String>)
+data class Posicion(val latitud: Double?, val longitud: Double?)
+data class AbordajeConfirmado(val id_reporte: Int, val mensaje: String, val distancia_m: Int, val confirmaciones: Int)
+data class EstadoBus(val estado: String?, val comentario: String?, val foto_base64: String?)
+data class NuevaAlerta(val tipo: String?, val comentario: String?, val latitud: Double?, val longitud: Double?)
+data class ReporteCreado(val id_reporte: Int, val mensaje: String)
+data class Reporte(
+    val id_reporte: Int?, val origen: String, val tipo: String, val categoria: String?, val comentario: String?, val bus: String?,
+    val hora: String, val hace: String, val tiene_foto: Boolean, val votos_si: Int, val votos_no: Int, val precision: Int?,
+    val propio: Boolean, val mi_voto: Boolean?,
+)
+data class AbordajesBus(val bus: String, val pasajeros: Int, val ultima: String)
+data class ReportesRuta(val id_ruta: Int, val ruta: String, val reportes: List<Reporte>, val abordajes: List<AbordajesBus>, val mensaje: String?)
+data class Voto(val precisa: Boolean?)
+data class ResultadoVoto(val id_reporte: Int, val votos_si: Int, val votos_no: Int, val precision: Int, val oculto: Boolean, val mensaje: String)
+
+// ---------- Módulo 05: Gestión administrativa de rutas ----------
+data class RutaAdmin(
+    val id_ruta: Int, val codigo: String, val nombre: String, val origen: String, val destino: String, val tarifa: Int,
+    val velocidad_historica_kmh: Double, val estado: String, val paraderos: Int, val recorridos: Int, val en_curso: Int,
+    val lista_paraderos: List<ParaderoAdmin>? = null, val mensaje: String? = null,
+) { override fun toString() = "$codigo $nombre" }
+data class ParaderoAdmin(val id_paradero: Int, val nombre: String, val latitud: Double, val longitud: Double, val orden: Int, val km_desde_inicio: Double)
+data class NuevaRuta(val codigo: String?, val nombre: String?, val origen: String?, val destino: String?, val tarifa: Int?, val velocidad_historica_kmh: Double?)
+data class CambiosRuta(val nombre: String? = null, val origen: String? = null, val destino: String? = null, val tarifa: Int? = null,
+                       val velocidad_historica_kmh: Double? = null, val estado: String? = null)
+data class RutaEliminada(val id_ruta: Int, val eliminada: Boolean, val estado: String?, val mensaje: String)
+data class NuevoParadero(val nombre: String?, val vereda: String?, val municipio: String?, val latitud: Double?, val longitud: Double?, val orden: Int?)
+data class ParaderoRegistrado(val id_paradero: Int, val orden: Int, val ruta: RutaAdmin, val mensaje: String)
+data class ConductorAdmin(val id_usuario: Int, val nombre: String, val correo: String, val vehiculo_asignado: String?) {
+    override fun toString() = nombre + (vehiculo_asignado?.let { " (tiene el $it)" } ?: "")
+}
+data class VehiculoAdmin(val id_vehiculo: Int, val placa: String, val numero_interno: String, val tipo: String, val empresa: String,
+                         val conductor_asignado: String?, val en_curso: Boolean) {
+    override fun toString() = "$numero_interno · $placa" + (conductor_asignado?.let { " ($it)" } ?: " (libre)")
+}
+data class Asignacion(val id_asignacion: Int, val id_conductor: Int, val conductor: String, val id_vehiculo: Int, val numero_interno: String,
+                      val placa: String, val tipo: String, val fecha_inicio: String)
+data class DatosAsignacion(val conductores: List<ConductorAdmin>, val vehiculos: List<VehiculoAdmin>, val asignaciones: List<Asignacion>)
+data class NuevaAsignacion(val id_conductor: Int?, val id_vehiculo: Int?)
+data class AsignacionHecha(val id_asignacion: Int, val conductor: String, val vehiculo: String, val mensaje: String)
+data class RecorridoHistorial(
+    val id_recorrido: Int, val ruta_codigo: String, val ruta_nombre: String, val numero_interno: String, val placa: String, val conductor: String,
+    val estado: String, val fecha_inicio: String, val fecha_fin: String?, val duracion_min: Int, val ubicaciones: Int,
+    val velocidad_promedio: Double?, val novedades: Int,
+)
+data class Historial(val desde: String, val hasta: String, val total: Int, val horas_totales: Double, val recorridos: List<RecorridoHistorial>, val mensaje: String?)

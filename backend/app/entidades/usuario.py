@@ -32,6 +32,19 @@ class Conductor:
     def consultar_publico(bd, id_usuario: int):
         return bd.consultar_uno("SELECT nombre, foto_url FROM usuario WHERE id_usuario = %s", (id_usuario,))
 
+    @staticmethod
+    def listar_activos(bd):
+        """Módulo 05 (HU-0502): conductores activos con su vehículo asignado, si lo tienen."""
+        return bd.consultar(
+            """SELECT u.id_usuario, u.nombre, u.correo, v.numero_interno AS vehiculo_asignado
+               FROM usuario u LEFT JOIN asignacion_vehiculo a ON a.id_conductor = u.id_usuario AND a.activa
+               LEFT JOIN vehiculo v ON v.id_vehiculo = a.id_vehiculo
+               WHERE u.rol = 'CONDUCTOR' AND u.activo ORDER BY u.nombre""")
+
+    @staticmethod
+    def consultar_activo(bd, id_usuario: int):
+        return bd.consultar_uno("SELECT id_usuario, nombre FROM usuario WHERE id_usuario = %s AND rol = 'CONDUCTOR' AND activo", (id_usuario,))
+
 
 class Perfil:
     """Datos que el propio usuario ve y edita (HU-0104)."""

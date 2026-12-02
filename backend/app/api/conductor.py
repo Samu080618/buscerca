@@ -39,7 +39,7 @@ class NuevaNovedad(BaseModel):
 
 @router.get("/recorridos/opciones")
 def opciones(u=Depends(conductor), bd=Depends(obtener_bd)):
-    return ControlRecorrido.consultar_opciones(bd)
+    return ControlRecorrido.consultar_opciones(bd, u)
 
 
 @router.post("/recorridos", status_code=201)

@@ -4,14 +4,16 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import conductor, pasajero, sesion
+from app.api import administracion, comunidad, conductor, pasajero, sesion
 
-app = FastAPI(title="BusCerca API", version="0.3.0",
-              description="Módulo 02 (Panel del Conductor) y Módulo 03 (Panel del Pasajero).")
+app = FastAPI(title="BusCerca API", version="0.5.0",
+              description="Módulos 01 a 05: cuentas, conductor, pasajero, reporte comunitario y administración de rutas.")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.include_router(sesion.router)
 app.include_router(conductor.router)
 app.include_router(pasajero.router)
+app.include_router(comunidad.router)
+app.include_router(administracion.router)
 
 
 @app.get("/", include_in_schema=False)

@@ -44,5 +44,17 @@
         <activity android:name=".presentacion.pasajero.UIMapaRuta" />
         <activity android:name=".presentacion.pasajero.UIParadero" />
         <activity android:name=".presentacion.pasajero.UIFavoritos" />
+
+        <!-- Módulo 04: Reporte comunitario -->
+        <activity android:name=".presentacion.comunidad.UIReportesRuta" />
+        <activity android:name=".presentacion.comunidad.UIAlertarNovedad" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".presentacion.comunidad.UICompartirEstado" android:windowSoftInputMode="adjustResize" />
+
+        <!-- Módulo 05: Gestión administrativa de rutas -->
+        <activity android:name=".presentacion.admin.UIPanelAdmin" />
+        <activity android:name=".presentacion.admin.UIEditarRuta" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".presentacion.admin.UIParaderosMapa" />
+        <activity android:name=".presentacion.admin.UIAsignarConductor" />
+        <activity android:name=".presentacion.admin.UIHistorial" android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

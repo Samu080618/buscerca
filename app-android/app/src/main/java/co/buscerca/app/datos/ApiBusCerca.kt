@@ -40,4 +40,26 @@ interface ApiBusCerca {
     @POST("api/favoritos") suspend fun guardarFavorito(@Body f: NuevoFavorito): Favorito
     @PATCH("api/favoritos/{id}") suspend fun renombrarFavorito(@Path("id") id: Int, @Body r: Renombrar): Favorito
     @DELETE("api/favoritos/{id}") suspend fun eliminarFavorito(@Path("id") id: Int): Response<Unit>
+
+    // Módulo 04 — Reporte comunitario
+    @GET("api/comunidad/opciones") suspend fun opcionesComunidad(): OpcionesComunidad
+    @POST("api/recorridos/{id}/abordaje") suspend fun confirmarAbordaje(@Path("id") id: Int, @Body p: Posicion): AbordajeConfirmado
+    @POST("api/recorridos/{id}/estado") suspend fun compartirEstado(@Path("id") id: Int, @Body e: EstadoBus): ReporteCreado
+    @POST("api/rutas/{id}/alertas") suspend fun alertar(@Path("id") id: Int, @Body a: NuevaAlerta): ReporteCreado
+    @GET("api/rutas/{id}/reportes") suspend fun reportes(@Path("id") id: Int): ReportesRuta
+    @GET("api/reportes/{id}/foto") suspend fun fotoReporte(@Path("id") id: Int): okhttp3.ResponseBody
+    @POST("api/reportes/{id}/calificacion") suspend fun calificar(@Path("id") id: Int, @Body v: Voto): ResultadoVoto
+
+    // Módulo 05 — Administración (rol ADMINISTRADOR)
+    @GET("api/admin/rutas") suspend fun rutasAdmin(): List<RutaAdmin>
+    @POST("api/admin/rutas") suspend fun crearRuta(@Body r: NuevaRuta): RutaAdmin
+    @GET("api/admin/rutas/{id}") suspend fun rutaAdmin(@Path("id") id: Int): RutaAdmin
+    @PATCH("api/admin/rutas/{id}") suspend fun modificarRuta(@Path("id") id: Int, @Body c: CambiosRuta): RutaAdmin
+    @DELETE("api/admin/rutas/{id}") suspend fun eliminarRuta(@Path("id") id: Int): RutaEliminada
+    @POST("api/admin/rutas/{id}/paraderos") suspend fun registrarParadero(@Path("id") id: Int, @Body p: NuevoParadero): ParaderoRegistrado
+    @GET("api/admin/asignaciones") suspend fun asignaciones(): DatosAsignacion
+    @POST("api/admin/asignaciones") suspend fun asignar(@Body a: NuevaAsignacion): AsignacionHecha
+    @DELETE("api/admin/asignaciones/{id}") suspend fun liberarAsignacion(@Path("id") id: Int): Mensaje
+    @GET("api/admin/historial") suspend fun historial(@Query("desde") desde: String?, @Query("hasta") hasta: String?,
+                                                     @Query("ruta") ruta: Int?, @Query("conductor") conductor: Int?): Historial
 }

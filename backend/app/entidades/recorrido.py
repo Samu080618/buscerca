@@ -36,3 +36,20 @@ class Recorrido:
         return bd.consultar_uno(
             "SELECT fecha_inicio FROM recorrido WHERE id_ruta = %s AND id_estado = 3 AND fecha_inicio >= %s ORDER BY fecha_inicio LIMIT 1",
             (id_ruta, desde))
+
+    # ---------------- Módulo 05 (HU-0505): historial de recorridos ----------------
+    @staticmethod
+    def historial(bd, desde, hasta, id_ruta=None, id_conductor=None):
+        return bd.consultar(
+            """SELECT r.id_recorrido, ru.codigo AS ruta_codigo, ru.nombre AS ruta_nombre, v.numero_interno, v.placa, u.nombre AS conductor,
+                      e.descripcion AS estado, r.fecha_inicio, r.fecha_fin,
+                      round(EXTRACT(EPOCH FROM (coalesce(r.fecha_fin, %(ahora)s) - r.fecha_inicio)) / 60) AS duracion_min,
+                      (SELECT count(*) FROM ubicacion ub WHERE ub.id_recorrido = r.id_recorrido) AS ubicaciones,
+                      (SELECT round(avg(ub.velocidad_promedio), 1) FROM ubicacion ub WHERE ub.id_recorrido = r.id_recorrido) AS velocidad_promedio,
+                      (SELECT count(*) FROM novedad n WHERE n.id_recorrido = r.id_recorrido) AS novedades
+               FROM recorrido r JOIN ruta ru USING (id_ruta) JOIN vehiculo v USING (id_vehiculo)
+               JOIN usuario u ON u.id_usuario = r.id_usuario JOIN estado_recorrido e USING (id_estado)
+               WHERE r.id_estado IN (1, 2) AND r.fecha_inicio >= %(desde)s AND r.fecha_inicio < %(hasta)s
+                 AND (%(ruta)s::int IS NULL OR r.id_ruta = %(ruta)s) AND (%(cond)s::int IS NULL OR r.id_usuario = %(cond)s)
+               ORDER BY r.fecha_inicio DESC LIMIT 200""",
+            {"desde": desde, "hasta": hasta, "ruta": id_ruta, "cond": id_conductor, "ahora": hasta})

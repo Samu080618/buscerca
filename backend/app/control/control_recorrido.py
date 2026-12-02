@@ -1,5 +1,6 @@
 """CU-201 Iniciar recorrido, CU-206 Finalizar recorrido y CU-207 Consultar estado del recorrido."""
 from app import reloj
+from app.entidades.asignacion import AsignacionVehiculo
 from app.entidades.recorrido import Recorrido
 from app.entidades.ruta import Ruta
 from app.entidades.ubicacion import Ubicacion
@@ -15,8 +16,12 @@ def _publico(r: dict) -> dict:
 
 class ControlRecorrido:
     @staticmethod
-    def consultar_opciones(bd) -> dict:
-        return {"rutas": Ruta.listar_activas(bd), "vehiculos": Vehiculo.listar_disponibles(bd)}
+    def consultar_opciones(bd, usuario: dict | None = None) -> dict:
+        vehiculos = Vehiculo.listar_disponibles(bd)
+        asignado = AsignacionVehiculo.activa_de_conductor(bd, usuario["id"]) if usuario else None
+        if asignado:  # RN-502 (Módulo 05): el conductor con vehículo asignado solo inicia con ese vehículo
+            vehiculos = [v for v in vehiculos if v["id_vehiculo"] == asignado["id_vehiculo"]]
+        return {"rutas": Ruta.listar_activas(bd), "vehiculos": vehiculos, "vehiculo_asignado": asignado and asignado["numero_interno"]}
 
     @staticmethod
     def iniciar_recorrido(bd, usuario: dict, id_ruta: int | None, id_vehiculo: int | None) -> dict:
@@ -28,6 +33,9 @@ class ControlRecorrido:
         ruta = Ruta.consultar(bd, id_ruta)
         if ruta is None or ruta["estado"] != "Activa":
             raise ErrorNegocio(400, "La ruta no está disponible")
+        asignado = AsignacionVehiculo.activa_de_conductor(bd, usuario["id"])
+        if asignado and asignado["id_vehiculo"] != id_vehiculo:  # RN-502
+            raise ErrorNegocio(409, f"Solo puedes iniciar con tu vehículo asignado ({asignado['numero_interno']})")
         if not any(v["id_vehiculo"] == id_vehiculo for v in Vehiculo.listar_disponibles(bd)):
             raise ErrorNegocio(409, "El vehículo no está disponible")
         id_rec = Recorrido.crear(bd, usuario["id"], id_ruta, id_vehiculo, reloj.ahora())

@@ -40,6 +40,7 @@ class UIMapaRuta : PantallaBase() {
         estado = texto("", 15f, Colores.TEXTO, true)
         panel.addView(estado)
         if (idParadero > 0) panel.agregar(boton("Ver llegadas a mi paradero") { irA(UIParadero::class.java) { putExtra("ruta", idRuta); putExtra("paradero", idParadero) } }, 8)
+        panel.agregar(botonBorde("📣 Reportes de la ruta") { irA(co.buscerca.app.presentacion.comunidad.UIReportesRuta::class.java) { putExtra("ruta", idRuta) } }, 8)  // HU-0404
         p.contenido.addView(panel)
         pestanasPasajero(p, "")
         tarea {

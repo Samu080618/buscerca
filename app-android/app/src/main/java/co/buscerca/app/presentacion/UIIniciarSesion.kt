@@ -52,7 +52,8 @@ class UIIniciarSesion : PantallaBase() {
         when (rol) {
             "CONDUCTOR" -> irA(UIIniciarRecorrido::class.java, limpiar = true)
             "PASAJERO" -> irA(UIBuscarRutas::class.java, limpiar = true)
-            else -> { aviso("El panel de administración se construye en el Módulo 05"); sesion.cerrar(); return }
+            "ADMINISTRADOR" -> irA(co.buscerca.app.presentacion.admin.UIPanelAdmin::class.java, limpiar = true)   // Módulo 05
+            else -> { aviso("Rol no reconocido"); sesion.cerrar(); return }
         }
         finish()
     }
